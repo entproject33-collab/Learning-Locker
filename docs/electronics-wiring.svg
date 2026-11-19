@@ -1,0 +1,198 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1150" viewBox="0 0 1600 1150">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111827"/>
+    </marker>
+    <style>
+      .title { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 34px; font-weight: 800; fill: #1c1917; }
+      .subtitle { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; fill: #57534e; }
+      .box-title { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 22px; font-weight: 800; }
+      .pin { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; font-weight: 700; }
+      .small { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #44403c; }
+      .note { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: #57534e; }
+      .wire-red { stroke: #dc2626; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-black { stroke: #111827; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-signal { stroke: #ea580c; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-out { stroke: #7c3aed; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-ground { stroke: #111827; stroke-width: 3; fill: none; stroke-linecap: round; }
+      .dash { stroke-dasharray: 8 6; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1150" fill="#f6f2e8"/>
+
+  <text x="60" y="62" class="title">Learning Locker — Updated Bench Test Wiring</text>
+  <text x="60" y="96" class="subtitle">ESP32 + L298N + DS-0420S · ENA/ENB + 5V jumpers ON · battery − and ESP32 GND share the L298N GND</text>
+
+  <!-- ESP32 -->
+  <rect x="60" y="150" width="300" height="280" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+  <text x="210" y="196" text-anchor="middle" class="box-title" fill="#1e3a8a">ESP32</text>
+  <text x="210" y="222" text-anchor="middle" class="small" fill="#1e40af">ESP32-D0WD-V3</text>
+  <text x="210" y="370" text-anchor="middle" class="note">USB = flashing / serial only</text>
+
+  <text x="370" y="226" text-anchor="start" class="pin" fill="#1e3a8a">GPIO 26</text>
+  <circle cx="360" cy="240" r="5" fill="#ea580c"/>
+
+  <text x="140" y="404" text-anchor="middle" class="pin" fill="#1e3a8a">5V IN</text>
+  <circle cx="140" cy="430" r="5" fill="#dc2626"/>
+  <text x="260" y="404" text-anchor="middle" class="pin" fill="#1e3a8a">GND</text>
+  <circle cx="260" cy="430" r="5" fill="#111827"/>
+
+  <!-- Power bank -->
+  <rect x="60" y="580" width="300" height="130" rx="20" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+  <text x="210" y="620" text-anchor="middle" class="box-title" fill="#166534">5V power bank</text>
+  <text x="210" y="646" text-anchor="middle" class="small" fill="#166534">ESP32 power</text>
+  <text x="140" y="568" text-anchor="middle" class="pin" fill="#166534">5V</text>
+  <circle cx="140" cy="580" r="5" fill="#dc2626"/>
+  <text x="260" y="568" text-anchor="middle" class="pin" fill="#166534">GND</text>
+  <circle cx="260" cy="580" r="5" fill="#111827"/>
+
+  <path d="M140 580 L140 430" class="wire-red"/>
+  <path d="M260 580 L260 430" class="wire-black"/>
+  <circle cx="260" cy="430" r="6" fill="#111827"/>
+
+  <!-- Explicit common ground: ESP32 GND joins battery − at the L298N GND terminal -->
+  <path d="M260 430 L400 430 L400 720 L740 720 L740 570" class="wire-black"/>
+  <circle cx="740" cy="570" r="7" fill="#111827"/>
+
+  <!-- L298N -->
+  <rect x="560" y="150" width="340" height="420" rx="20" fill="#fee2e2" stroke="#b91c1c" stroke-width="3"/>
+  <text x="730" y="196" text-anchor="middle" class="box-title" fill="#7f1d1d">L298N</text>
+  <text x="730" y="222" text-anchor="middle" class="small" fill="#991b1b">one channel</text>
+  <text x="730" y="470" text-anchor="middle" class="note" fill="#991b1b">H-bridge output</text>
+
+  <text x="575" y="266" class="pin" fill="#7f1d1d">ENA</text>
+  <circle cx="560" cy="260" r="5" fill="#111827"/>
+  <text x="575" y="336" class="pin" fill="#7f1d1d">IN1</text>
+  <circle cx="560" cy="330" r="5" fill="#ea580c"/>
+  <text x="575" y="406" class="pin" fill="#7f1d1d">IN2</text>
+  <circle cx="560" cy="400" r="5" fill="#111827"/>
+  <text x="575" y="292" class="note" fill="#991b1b">ENA + ENB jumpers ON</text>
+
+  <text x="640" y="548" text-anchor="middle" class="pin" fill="#7f1d1d">12V</text>
+  <circle cx="640" cy="570" r="5" fill="#dc2626"/>
+  <text x="740" y="548" text-anchor="middle" class="pin" fill="#7f1d1d">GND</text>
+  <circle cx="740" cy="570" r="5" fill="#111827"/>
+  <text x="840" y="548" text-anchor="middle" class="pin" fill="#7f1d1d">5V</text>
+  <circle cx="840" cy="570" r="5" fill="#dc2626"/>
+  <text x="840" y="600" text-anchor="middle" class="note" fill="#991b1b">5V regulator jumper ON</text>
+  <text x="840" y="620" text-anchor="middle" class="note" fill="#991b1b">5V = logic only</text>
+
+  <text x="885" y="276" text-anchor="end" class="pin" fill="#7f1d1d">OUT1</text>
+  <circle cx="900" cy="270" r="5" fill="#7c3aed"/>
+  <text x="885" y="356" text-anchor="end" class="pin" fill="#7f1d1d">OUT2</text>
+  <circle cx="900" cy="350" r="5" fill="#7c3aed"/>
+
+  <!-- GPIO 26 to IN1 -->
+  <path d="M360 240 L460 240 L460 330 L560 330" class="wire-signal"/>
+  <circle cx="560" cy="330" r="5" fill="#ea580c"/>
+
+  <!-- IN2 to ground -->
+  <path d="M560 400 L520 400 L520 520" class="wire-black"/>
+  <path d="M500 520 L540 520" class="wire-ground"/>
+  <path d="M508 528 L532 528" class="wire-ground"/>
+  <path d="M516 536 L524 536" class="wire-ground"/>
+
+  <!-- Battery -->
+  <rect x="60" y="800" width="300" height="120" rx="20" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+  <text x="210" y="840" text-anchor="middle" class="box-title" fill="#92400e">9V AA pack</text>
+  <text x="210" y="866" text-anchor="middle" class="small" fill="#92400e">6×AA alkaline</text>
+  <text x="210" y="898" text-anchor="middle" class="note">6×NiMH = 7.2V may be weak</text>
+
+  <text x="140" y="788" text-anchor="middle" class="pin" fill="#92400e">+</text>
+  <circle cx="140" cy="800" r="5" fill="#dc2626"/>
+  <text x="260" y="788" text-anchor="middle" class="pin" fill="#92400e">−</text>
+  <circle cx="260" cy="800" r="5" fill="#111827"/>
+
+  <path d="M140 800 L140 740 L640 740 L640 570" class="wire-red"/>
+  <rect x="335" y="726" width="50" height="28" rx="5" fill="#fff7ed" stroke="#dc2626" stroke-width="3"/>
+  <path d="M335 740 L385 740" class="wire-red"/>
+  <text x="395" y="732" text-anchor="start" class="note" fill="#b91c1c">1A fuse (add ASAP)</text>
+
+  <path d="M260 800 L260 760 L740 760 L740 570" class="wire-black"/>
+  <circle cx="260" cy="780" r="5" fill="#111827"/>
+  <path d="M260 780 L300 780" class="wire-ground"/>
+  <path d="M280 780 L320 780" class="wire-ground"/>
+  <path d="M288 788 L312 788" class="wire-ground"/>
+  <path d="M296 796 L304 796" class="wire-ground"/>
+
+  <!-- Outputs and diode -->
+  <path d="M900 270 L1000 270 L1000 320 L1080 320" class="wire-out"/>
+  <path d="M900 350 L1020 350 L1020 420 L1080 420" class="wire-out"/>
+
+  <path d="M1040 320 L1040 360" class="wire-out"/>
+  <path d="M1028 390 L1052 390 L1040 360 Z" fill="#7c3aed" stroke="#5b21b6" stroke-width="2"/>
+  <path d="M1028 360 L1052 360" stroke="#5b21b6" stroke-width="4"/>
+  <path d="M1040 390 L1040 420" class="wire-out"/>
+  <text x="1020" y="448" text-anchor="middle" class="note" fill="#5b21b6">1N4007 · band to +</text>
+
+  <!-- Solenoid -->
+  <rect x="1080" y="220" width="380" height="280" rx="20" fill="#e5e7eb" stroke="#374151" stroke-width="3"/>
+  <text x="1270" y="260" text-anchor="middle" class="box-title" fill="#111827">DS-0420S</text>
+  <text x="1270" y="286" text-anchor="middle" class="small">5–12V · 25Ω · 5mm stroke</text>
+
+  <rect x="1140" y="340" width="120" height="60" rx="10" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+  <text x="1200" y="376" text-anchor="middle" class="small" fill="#1e3a8a">coil</text>
+  <path d="M1260 370 L1360 370" stroke="#374151" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="1360" cy="370" r="8" fill="#6b7280"/>
+  <path d="M1260 370 l10 -12 l10 24 l10 -24 l10 24 l10 -24 l10 24 l10 -12" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1290" y="338" class="note">spring return</text>
+
+  <path d="M1080 320 L1140 320 L1140 350" class="wire-out"/>
+  <path d="M1080 420 L1140 420 L1140 390" class="wire-out"/>
+  <text x="1090" y="310" class="note">wire 1</text>
+  <text x="1090" y="440" class="note">wire 2</text>
+
+  <text x="1270" y="452" text-anchor="middle" class="pin" fill="#166534">OFF: spring out = LOCKED</text>
+  <text x="1270" y="476" text-anchor="middle" class="pin" fill="#b91c1c">ON: pulls in = UNLOCKED</text>
+
+  <!-- Latch + emergency release -->
+  <rect x="1080" y="560" width="440" height="360" rx="20" fill="#f5f5f4" stroke="#57534e" stroke-width="3"/>
+  <text x="1300" y="600" text-anchor="middle" class="box-title" fill="#292524">Fail-secure latch + emergency release</text>
+  <text x="1100" y="636" class="small" fill="#166534">Power off: spring pushes bolt into strike = LOCKED</text>
+  <text x="1100" y="660" class="small" fill="#b91c1c">Energized: solenoid pulls bolt left = UNLOCKED</text>
+
+  <!-- strike -->
+  <path d="M1120 700 h60 v20 h-40 v60 h40 v20 h-60 z" fill="#e5e7eb" stroke="#374151" stroke-width="3"/>
+  <text x="1150" y="686" text-anchor="middle" class="note">lid strike</text>
+
+  <!-- bolt -->
+  <rect x="1190" y="740" width="130" height="22" rx="4" fill="#9ca3af" stroke="#374151" stroke-width="2"/>
+  <text x="1255" y="730" text-anchor="middle" class="note">bolt</text>
+
+  <!-- spring -->
+  <path d="M1320 751 l10 -14 l10 28 l10 -28 l10 28 l10 -28 l10 14" fill="none" stroke="#6b7280" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <text x="1350" y="722" text-anchor="middle" class="note">spring</text>
+
+  <!-- solenoid body -->
+  <rect x="1380" y="715" width="100" height="72" rx="8" fill="#dbeafe" stroke="#1e40af" stroke-width="3"/>
+  <text x="1430" y="756" text-anchor="middle" class="small" fill="#1e3a8a">solenoid</text>
+  <path d="M1380 751 L1320 751" stroke="#374151" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- emergency pull -->
+  <path d="M1255 762 L1255 830" stroke="#b91c1c" stroke-width="3" stroke-dasharray="8 6" fill="none"/>
+  <circle cx="1255" cy="842" r="10" fill="none" stroke="#b91c1c" stroke-width="3"/>
+  <text x="1255" y="878" text-anchor="middle" class="pin" fill="#b91c1c">emergency pull cable</text>
+  <text x="1255" y="900" text-anchor="middle" class="note">or keyed cam lock · attach to bolt, not plunger</text>
+
+  <!-- Notes -->
+  <rect x="60" y="950" width="900" height="190" rx="16" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+  <text x="90" y="986" class="box-title" fill="#9a3412">Notes</text>
+  <text x="90" y="1022" class="small">• Add the 1A fuse on battery + and the 1N4007 across the solenoid when they arrive.</text>
+  <text x="90" y="1046" class="small">• Battery − and ESP32 GND share the L298N GND screw terminal. Two wires in one hole is OK.</text>
+  <text x="90" y="1070" class="small">• IN2 must also be grounded. ENA + ENB + 5V regulator jumpers are all ON.</text>
+  <text x="90" y="1094" class="small">• Orange ENA→5V wire is optional — the ENA jumper already enables the channel.</text>
+  <text x="90" y="1118" class="small">• Power ESP32 from the 5V power bank. 7.2V NiMH: remove the 5V jumper and feed 5V.</text>
+
+  <!-- Legend -->
+  <rect x="1000" y="960" width="520" height="150" rx="16" fill="#ffffff" stroke="#d6d3d1" stroke-width="2"/>
+  <text x="1024" y="996" class="box-title" fill="#292524">Wire colors</text>
+  <line x1="1024" y1="1026" x2="1074" y2="1026" class="wire-red"/>
+  <text x="1088" y="1032" class="small">9V / 5V positive</text>
+  <line x1="1024" y1="1052" x2="1074" y2="1052" class="wire-black"/>
+  <text x="1088" y="1058" class="small">GND / negative</text>
+  <line x1="1024" y1="1078" x2="1074" y2="1078" class="wire-signal"/>
+  <text x="1088" y="1084" class="small">ESP32 signal (GPIO 26)</text>
+  <line x1="1024" y1="1104" x2="1074" y2="1104" class="wire-out"/>
+  <text x="1088" y="1110" class="small">solenoid output</text>
+</svg>
