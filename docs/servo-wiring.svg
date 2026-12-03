@@ -1,0 +1,136 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#111827"/>
+    </marker>
+    <style>
+      .title { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 34px; font-weight: 800; fill: #1c1917; }
+      .subtitle { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 18px; fill: #57534e; }
+      .box-title { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 22px; font-weight: 800; }
+      .pin { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 16px; font-weight: 700; }
+      .small { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 14px; fill: #44403c; }
+      .note { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 13px; fill: #57534e; }
+      .wire-red { stroke: #dc2626; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-black { stroke: #111827; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-signal { stroke: #ea580c; stroke-width: 4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+      .wire-ground { stroke: #111827; stroke-width: 3; fill: none; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect width="1600" height="1000" fill="#f6f2e8"/>
+
+  <text x="60" y="62" class="title">Learning Locker — Servo Lock Wiring</text>
+  <text x="60" y="96" class="subtitle">ESP32 · hobby servo · external 5V supply · common ground</text>
+
+  <!-- ESP32 -->
+  <rect x="80" y="160" width="320" height="300" rx="20" fill="#dbeafe" stroke="#1d4ed8" stroke-width="3"/>
+  <text x="240" y="200" text-anchor="middle" class="box-title" fill="#1e3a8a">ESP32</text>
+  <text x="240" y="226" text-anchor="middle" class="small" fill="#1e40af">ESP32-D0WD-V3</text>
+  <text x="240" y="410" text-anchor="middle" class="note">USB = flashing / serial only</text>
+
+  <text x="410" y="242" class="pin" fill="#1e3a8a">GPIO 26</text>
+  <circle cx="400" cy="250" r="5" fill="#ea580c"/>
+  <text x="410" y="342" class="pin" fill="#1e3a8a">GND</text>
+  <circle cx="400" cy="350" r="5" fill="#111827"/>
+
+  <text x="180" y="434" text-anchor="middle" class="pin" fill="#1e3a8a">5V IN</text>
+  <circle cx="180" cy="460" r="5" fill="#dc2626"/>
+  <text x="300" y="434" text-anchor="middle" class="pin" fill="#1e3a8a">GND</text>
+  <circle cx="300" cy="460" r="5" fill="#111827"/>
+
+  <!-- Power bank -->
+  <rect x="80" y="600" width="300" height="140" rx="20" fill="#dcfce7" stroke="#15803d" stroke-width="3"/>
+  <text x="230" y="642" text-anchor="middle" class="box-title" fill="#166534">5V power bank</text>
+  <text x="230" y="668" text-anchor="middle" class="small" fill="#166534">ESP32 power</text>
+  <text x="180" y="588" text-anchor="middle" class="pin" fill="#166534">5V</text>
+  <circle cx="180" cy="600" r="5" fill="#dc2626"/>
+  <text x="300" y="588" text-anchor="middle" class="pin" fill="#166534">GND</text>
+  <circle cx="300" cy="600" r="5" fill="#111827"/>
+
+  <path d="M180 600 L180 460" class="wire-red"/>
+  <path d="M300 600 L300 460" class="wire-black"/>
+
+  <!-- Servo -->
+  <rect x="1050" y="170" width="360" height="350" rx="20" fill="#e5e7eb" stroke="#374151" stroke-width="3"/>
+  <text x="1230" y="210" text-anchor="middle" class="box-title" fill="#111827">Hobby servo</text>
+  <text x="1230" y="236" text-anchor="middle" class="small">signal · 5V · GND</text>
+
+  <rect x="1140" y="340" width="160" height="90" rx="10" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+  <text x="1220" y="390" text-anchor="middle" class="small" fill="#1e3a8a">servo</text>
+  <circle cx="1220" cy="340" r="10" fill="#6b7280"/>
+  <path d="M1220 340 L1220 290" stroke="#374151" stroke-width="8" stroke-linecap="round"/>
+  <rect x="1214" y="274" width="12" height="28" rx="4" fill="#374151"/>
+  <text x="1260" y="300" class="note">one-sided arm</text>
+  <text x="1260" y="318" class="note">(horn)</text>
+
+  <text x="1065" y="256" class="pin" fill="#7c2d12">signal</text>
+  <circle cx="1050" cy="250" r="5" fill="#ea580c"/>
+  <text x="1065" y="346" class="pin" fill="#991b1b">5V</text>
+  <circle cx="1050" cy="340" r="5" fill="#dc2626"/>
+  <text x="1065" y="426" class="pin" fill="#111827">GND</text>
+  <circle cx="1050" cy="420" r="5" fill="#111827"/>
+
+  <!-- Servo signal -->
+  <path d="M400 250 L1050 250" class="wire-signal"/>
+
+  <!-- 5V supply -->
+  <rect x="620" y="600" width="320" height="150" rx="20" fill="#fef3c7" stroke="#b45309" stroke-width="3"/>
+  <text x="780" y="642" text-anchor="middle" class="box-title" fill="#92400e">External 5V supply</text>
+  <text x="780" y="668" text-anchor="middle" class="small" fill="#92400e">2A recommended</text>
+  <text x="720" y="588" text-anchor="middle" class="pin" fill="#92400e">+5V</text>
+  <circle cx="720" cy="600" r="5" fill="#dc2626"/>
+  <text x="860" y="588" text-anchor="middle" class="pin" fill="#92400e">GND</text>
+  <circle cx="860" cy="600" r="5" fill="#111827"/>
+
+  <!-- 5V to servo + capacitor -->
+  <path d="M720 600 L720 540 L990 540 L990 340 L1050 340" class="wire-red"/>
+  <path d="M990 340 L990 370" class="wire-red"/>
+  <path d="M970 370 L1010 370" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+  <path d="M970 390 L1010 390" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/>
+  <path d="M990 390 L990 420" class="wire-red"/>
+  <text x="960" y="450" text-anchor="end" class="note">470–1000µF</text>
+
+  <!-- Servo ground + ESP32 ground -->
+  <path d="M860 600 L860 560 L1010 560 L1010 420 L1050 420" class="wire-black"/>
+  <path d="M400 350 L450 350 L450 720 L860 720 L860 600" class="wire-black"/>
+  <circle cx="860" cy="600" r="7" fill="#111827"/>
+
+  <!-- Mechanical inset -->
+  <rect x="1050" y="540" width="480" height="240" rx="20" fill="#f5f5f4" stroke="#57534e" stroke-width="3"/>
+  <text x="1290" y="575" text-anchor="middle" class="box-title" fill="#292524">Drawer lock arm</text>
+  <text x="1100" y="605" class="small" fill="#166534">0° = arm blocks the drawer</text>
+  <text x="1100" y="627" class="small" fill="#b91c1c">90° clockwise = arm clears the drawer</text>
+
+  <line x1="1100" y1="730" x2="1420" y2="730" stroke="#57534e" stroke-width="4"/>
+  <text x="1260" y="750" text-anchor="middle" class="note">drawer front / strike</text>
+
+  <circle cx="1200" cy="700" r="9" fill="#6b7280"/>
+  <rect x="1194" y="650" width="12" height="50" rx="4" fill="#374151"/>
+  <text x="1180" y="680" text-anchor="end" class="pin" fill="#166534">LOCKED</text>
+
+  <rect x="1200" y="694" width="90" height="12" rx="4" fill="#9ca3af" stroke="#6b7280" stroke-width="2"/>
+  <text x="1300" y="700" class="pin" fill="#b91c1c">UNLOCKED</text>
+
+  <rect x="1110" y="700" width="54" height="24" rx="4" fill="#d6d3d1" stroke="#57534e" stroke-width="2"/>
+  <text x="1137" y="692" text-anchor="middle" class="note">stop</text>
+
+  <text x="1100" y="770" class="note">Servo is not fail-secure. Add a spring or stop</text>
+
+  <!-- Notes -->
+  <rect x="80" y="800" width="900" height="160" rx="16" fill="#fff7ed" stroke="#c2410c" stroke-width="2"/>
+  <text x="110" y="836" class="box-title" fill="#9a3412">Notes</text>
+  <text x="110" y="866" class="small">• Power the servo from a separate 5V 2A supply — never from the ESP32 5V pin.</text>
+  <text x="110" y="890" class="small">• Servo GND, ESP32 GND, and 5V supply GND must all be connected.</text>
+  <text x="110" y="914" class="small">• Add 470–1000µF across the servo V+ and GND, close to the servo.</text>
+  <text x="110" y="938" class="small">• Signal is 3.3V; most hobby servos accept it. Use a level shifter if needed.</text>
+
+  <!-- Legend -->
+  <rect x="1000" y="800" width="530" height="160" rx="16" fill="#ffffff" stroke="#d6d3d1" stroke-width="2"/>
+  <text x="1024" y="836" class="box-title" fill="#292524">Wire colors</text>
+  <line x1="1024" y1="866" x2="1074" y2="866" class="wire-signal"/>
+  <text x="1088" y="872" class="small">servo signal (GPIO 26)</text>
+  <line x1="1024" y1="896" x2="1074" y2="896" class="wire-red"/>
+  <text x="1088" y="902" class="small">5V positive</text>
+  <line x1="1024" y1="926" x2="1074" y2="926" class="wire-black"/>
+  <text x="1088" y="932" class="small">GND / negative</text>
+</svg>

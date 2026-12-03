@@ -18,13 +18,15 @@
  *   app control the box without inbound access to the campus network.
  *
  * Wiring defaults:
- *   Relay IN  -> GPIO 26 (active HIGH; set RELAY_ACTIVE_LOW if needed)
+ *   Servo signal -> GPIO 26 (servo V+ from external 5V, common ground)
  *   Status LED -> GPIO 2 (onboard)
  *   Phone microswitch -> GPIO 25 to GND (COM=GND, NO=GPIO25), INPUT_PULLUP
  *   Manual release button (optional) -> GPIO 27 to GND, INPUT_PULLUP
  *
- * The relay is de-energized in the locked state. Use a fail-secure solenoid
- * and a physical emergency release. Do not rely on software alone.
+ * The servo holds the latch at 0° (locked) and moves to 90° (unlocked).
+ * A standard servo is not fail-secure; add a mechanical stop or spring if the
+ * drawer must stay locked without power. Keep a physical emergency release.
+ * Do not rely on software alone.
  */
 
 #include <WiFi.h>
@@ -33,12 +35,15 @@
 #include <ESPmDNS.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
+#include <ESP32Servo.h>
 #include "secrets.h"
 #include "cloud_ca.h"
 
 // ------------------------- hardware configuration -------------------------
-const int RELAY_PIN = 26;
-const bool RELAY_ACTIVE_LOW = false; // set true for an active-low relay module
+const int SERVO_PIN = 26;
+const int SERVO_LOCK_ANGLE = 0;
+const int SERVO_UNLOCK_ANGLE = 90;
+const unsigned long SERVO_MOVE_MS = 450;
 const int STATUS_LED_PIN = 2;
 const int PHONE_SENSOR_PIN = 25;     // microswitch to GND; LOW = phone present
 const int MANUAL_RELEASE_PIN = -1;   // e.g. 27 for a button to GND; -1 = no button
@@ -52,6 +57,7 @@ const unsigned long WIFI_RETRY_MS = 30000;
 
 // ------------------------------- runtime ---------------------------------
 WebServer server(80);
+Servo lockServo;
 unsigned long unlockUntil = 0;
 unsigned long manualButtonDownAt = 0;
 unsigned long lastCloudPollAt = 0;
@@ -61,9 +67,8 @@ bool manualReleaseHandled = false;
 
 // ------------------------------- helpers ---------------------------------
 void setLocked(bool locked) {
-  const bool relayOn = !locked; // relay energized = unlocked
-  const bool pinHigh = RELAY_ACTIVE_LOW ? !relayOn : relayOn;
-  digitalWrite(RELAY_PIN, pinHigh ? HIGH : LOW);
+  lockServo.write(locked ? SERVO_LOCK_ANGLE : SERVO_UNLOCK_ANGLE);
+  delay(SERVO_MOVE_MS);
   digitalWrite(STATUS_LED_PIN, locked ? LOW : HIGH);
 }
 
@@ -362,9 +367,9 @@ void setup() {
   Serial.begin(115200);
   delay(150);
 
-  pinMode(RELAY_PIN, OUTPUT);
   pinMode(STATUS_LED_PIN, OUTPUT);
-  setLocked(true); // fail secure: lock on boot
+  lockServo.attach(SERVO_PIN, 500, 2400);
+  setLocked(true); // lock on boot
 
   if (PHONE_SENSOR_PIN >= 0) pinMode(PHONE_SENSOR_PIN, INPUT_PULLUP);
   if (MANUAL_RELEASE_PIN >= 0) pinMode(MANUAL_RELEASE_PIN, INPUT_PULLUP);

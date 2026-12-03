@@ -73,7 +73,7 @@ arduino-cli upload -p /dev/cu.usbserial-110 \
 
 | Function | ESP32 pin | Notes |
 | --- | --- | --- |
-| Relay IN | GPIO 26 | Relay module input; active HIGH by default |
+| Servo signal | GPIO 26 | Orange signal wire; servo V+ from external 5V, common ground |
 | Status LED | GPIO 2 | Onboard LED |
 | Phone microswitch | GPIO 25 | COM to GND, NO to GPIO 25; internal pull-up; LOW = phone present |
 | Manual release (optional) | GPIO 27 | Button to GND; hold 3s; set `MANUAL_RELEASE_PIN = 27` |
@@ -91,15 +91,21 @@ Mount it so the phone presses the lever. The board reports `phonePresent`
 through `/status`, the cloud poll/ack, and the website. It refuses to lock when
 the switch is open.
 
-## Solenoid / relay wiring
+## Servo wiring
 
-- Use a **fail-secure** solenoid lock: de-energized = locked.
-- Use a 12V supply rated for the solenoid, with a fuse.
-- Switch the solenoid with a relay module or a logic-level MOSFET.
-- Put a flyback diode across the solenoid (cathode to +12V).
-- Common ground between the ESP32 and the driver if required by the module.
-- The relay is de-energized on boot and on Wi-Fi loss. A physical emergency
-  release is still mandatory.
+- **Orange signal → GPIO 26**
+- **Red V+ → external 5V 2A supply** (or a 5V power bank)
+- **Brown/black GND → ESP32 GND**, common with the supply
+- Add a **470–1000µF capacitor** across the servo V+ and GND, close to the servo.
+- Do not power the servo from the ESP32 5V pin for the final build; servo
+  current spikes can brown out the ESP32.
+- The firmware locks at **0°** and unlocks at **90° clockwise**. Adjust
+  `SERVO_LOCK_ANGLE` and `SERVO_UNLOCK_ANGLE` in the sketch if needed.
+- A standard servo is **not fail-secure**. Add a mechanical stop or spring if
+  the drawer must stay locked without power.
+- A physical emergency release is still mandatory.
+
+See `docs/servo-wiring.svg` for the wiring diagram.
 
 ## Local app
 

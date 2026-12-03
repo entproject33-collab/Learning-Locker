@@ -2,7 +2,7 @@
 
 Turn a PDF, Word doc, text file, or a pile of pasted notes into a multiple-choice quiz with explanations, scoring, and a review screen.
 
-Built with Next.js 16 (App Router), React 19, Tailwind CSS 4, and the Google Gen AI SDK (Gemini). Designed to deploy on Vercel with no database for quiz content and no file storage. The optional hardware relay uses Upstash Redis (Vercel KV).
+Built with Next.js 16 (App Router), React 19, Tailwind CSS 4, and the Google Gen AI SDK (Gemini). Designed to deploy on Vercel with no database for quiz content and no file storage. The optional hardware path uses Upstash Redis (Vercel KV).
 
 ## What it does
 
@@ -98,15 +98,15 @@ Authorization: Bearer <LOCKER_DEVICE_SECRET>
 
 The board polls every few seconds. Each poll reports the current latch/phone state, and the relay returns at most one pending command. The board acknowledges the result so the app can confirm the latch actually moved. Commands expire after 30 seconds, so a board that comes back online later never executes a stale unlock.
 
-- **Fail secure:** if power or Wi-Fi drops, stay locked. Include a mechanical key.
+- **Fail secure:** a standard servo is not fail-secure. Add a mechanical stop or spring if the drawer must stay locked without power. Include a mechanical key.
 - **Relock** after `unlockSeconds` (default 8).
 - **Refuse to lock** if no phone is detected, if you add a sensor.
 - The hosted app uses the cloud relay because Vercel cannot reach a private LAN IP. The local app can still use the direct API.
-- A starting point for the hardware is an ESP32 + servo/solenoid latch, a lid/phone sensor, and a physical emergency release.
+- A starting point for the hardware is an ESP32 + servo-driven latch, a phone sensor, and a physical emergency release.
 
 ### Included ESP32 firmware
 
-`firmware/learning-locker-esp32/` is a starter for an **ESP32-D0WD-V3** (4 MB flash) driving a relay or solenoid. It includes Wi-Fi provisioning, mDNS, the local `/lock`, `/unlock`, and `/status` API, and HTTPS polling for the hosted relay.
+`firmware/learning-locker-esp32/` is a starter for an **ESP32-D0WD-V3** (4 MB flash) driving a servo lock. It includes Wi-Fi provisioning, mDNS, the local `/lock`, `/unlock`, and `/status` API, and HTTPS polling for the hosted relay.
 
 First boot:
 
@@ -136,14 +136,14 @@ Default wiring:
 
 | Function | ESP32 pin | Notes |
 | --- | --- | --- |
-| Relay IN | GPIO 26 | Active HIGH by default; set `RELAY_ACTIVE_LOW` if needed |
+| Servo signal | GPIO 26 | Orange signal wire; servo V+ from external 5V, common ground |
 | Status LED | GPIO 2 | Onboard LED |
 | Phone microswitch | GPIO 25 | COM to GND, NO to GPIO 25; internal pull-up; LOW = phone present |
 | Manual release (optional) | GPIO 27 | Button to GND; hold 3s; set `MANUAL_RELEASE_PIN = 27` |
 
 The phone microswitch is wired **COM → GND** and **NO → GPIO 25**. The board reports its state to the app, which refreshes device status every 3 seconds, so the **Phone sensor** indicator updates live. The box refuses to lock while the switch says no phone.
 
-Use a **fail-secure solenoid** (de-energized = locked), a 12V supply with a fuse, a flyback diode across the solenoid, and a physical emergency release. The firmware is in `firmware/learning-locker-esp32/`; see its README for the wiring details.
+Wire the servo’s **orange signal to GPIO 26**, **red V+ to a 5V 2A supply**, and **brown/black GND to the ESP32 ground**. Add a **470–1000µF capacitor** across the servo power. The firmware locks at **0°** and unlocks at **90° clockwise**. A physical emergency release is still required. See `docs/servo-wiring.svg` and the firmware README for details.
 
 ### Locker safety and anti-cheat
 
