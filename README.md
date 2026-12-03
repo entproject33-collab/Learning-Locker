@@ -99,7 +99,7 @@ Authorization: Bearer <LOCKER_DEVICE_SECRET>
 The board polls every few seconds. Each poll reports the current latch/phone state, and the relay returns at most one pending command. The board acknowledges the result so the app can confirm the latch actually moved. Commands expire after 30 seconds, so a board that comes back online later never executes a stale unlock.
 
 - **Fail secure:** a standard servo is not fail-secure. Add a mechanical stop or spring if the drawer must stay locked without power. Include a mechanical key.
-- **Relock** after `unlockSeconds` (default 8).
+- **Default unlocked:** the servo boots at 90° and stays unlocked after a pass or quit. It locks only when a session sends the lock command and the phone sensor is closed.
 - **Refuse to lock** if no phone is detected, if you add a sensor.
 - The hosted app uses the cloud relay because Vercel cannot reach a private LAN IP. The local app can still use the direct API.
 - A starting point for the hardware is an ESP32 + servo-driven latch, a phone sensor, and a physical emergency release.
@@ -143,7 +143,7 @@ Default wiring:
 
 The phone microswitch is wired **COM → GND** and **NO → GPIO 25**. The board reports its state to the app, which refreshes device status every 3 seconds, so the **Phone sensor** indicator updates live. The box refuses to lock while the switch says no phone.
 
-Wire the servo’s **orange signal to GPIO 26**, **red V+ to a 5V 2A supply**, and **brown/black GND to the ESP32 ground**. Add a **470–1000µF capacitor** across the servo power. The firmware locks at **0°** and unlocks at **90° clockwise**. A physical emergency release is still required. See `docs/servo-wiring.svg` and the firmware README for details.
+Wire the servo’s **orange signal to GPIO 26**, **red V+ to a 5V 2A supply**, and **brown/black GND to the ESP32 ground**. Add a **470–1000µF capacitor** across the servo power. The firmware locks at approximately **0°** (currently a **-2° trim**) and unlocks at **90° clockwise**. A physical emergency release is still required. See `docs/servo-wiring.svg` and the firmware README for details.
 
 ### Locker safety and anti-cheat
 

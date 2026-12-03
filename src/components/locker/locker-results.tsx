@@ -11,7 +11,6 @@ import {
   Unlock,
   XCircle,
 } from "lucide-react";
-import { useEffect, useState } from "react";
 import { cn } from "@/lib/cn";
 import { LOCKER_PASS_PERCENT } from "@/lib/constants";
 import type {
@@ -133,20 +132,7 @@ export function LockerResults({
   const { passed, score, total, percent, threshold, device, quiz, results } = grade;
   const unlockFailed = passed && device.locked;
   const unlocked = passed && !device.locked;
-  const [seconds, setSeconds] = useState(device.unlockSeconds ?? 8);
-
-  useEffect(() => {
-    if (!unlocked) return;
-    const interval = window.setInterval(() => {
-      setSeconds((current) => Math.max(0, current - 1));
-    }, 1000);
-    return () => window.clearInterval(interval);
-  }, [unlocked]);
-
-  const displayDevice =
-    unlocked && seconds === 0
-      ? { ...(deviceStatus ?? device), locked: true, message: "Box relocked." }
-      : deviceStatus ?? device;
+  const displayDevice = deviceStatus ?? device;
 
   const reviewQuestions: QuizQuestion[] = quiz.questions.map((question, index) => ({
     ...question,
@@ -213,9 +199,7 @@ export function LockerResults({
             <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted">
               You scored {score}/{total} ({percent}%).{" "}
               {unlocked
-                ? seconds > 0
-                  ? `The latch is open for ${seconds} second${seconds === 1 ? "" : "s"}.`
-                  : "The latch has relocked. Close the lid to re-arm the box."
+                ? "The latch is open. Take your phone and close the lid."
                 : unlockFailed
                   ? "The quiz is passed, but the lock device didn't respond. Use the physical emergency release or retry the unlock."
                   : `You needed ${threshold}/${total} (${LOCKER_PASS_PERCENT}%). The phone stays in the box.`}
@@ -308,7 +292,7 @@ export function LockerResults({
           </h2>
           <p className="mt-2 text-xs leading-relaxed text-muted">
             {unlocked
-              ? "The box relocks after a few seconds. Start a new session whenever you want to lock it again."
+              ? "The box stays open until you start another session."
               : "Try a fresh quiz from the same material, or change the material and generate a new one. The box stays locked either way."}
           </p>
         </div>

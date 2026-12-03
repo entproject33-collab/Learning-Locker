@@ -33,7 +33,7 @@ back to the setup AP.
 All endpoints require `Authorization: Bearer <DEVICE_SECRET>`:
 
 - `POST /lock`
-- `POST /unlock` with optional `{"unlockSeconds": 8}`
+- `POST /unlock` with optional `{"unlockSeconds": 8}` (the servo stays unlocked)
 - `GET /status`
 
 The local status page at `/` does not require the secret.
@@ -99,8 +99,11 @@ the switch is open.
 - Add a **470–1000µF capacitor** across the servo V+ and GND, close to the servo.
 - Do not power the servo from the ESP32 5V pin for the final build; servo
   current spikes can brown out the ESP32.
-- The firmware locks at **0°** and unlocks at **90° clockwise**. Adjust
-  `SERVO_LOCK_ANGLE` and `SERVO_UNLOCK_ANGLE` in the sketch if needed.
+- The firmware defaults to **90° (unlocked)**. It locks at approximately **0°**
+  (currently a **-2° trim**) only when a lock command arrives and the phone
+  microswitch is closed. After a pass or quit it returns to 90° and stays
+  unlocked until the next session. Adjust `SERVO_LOCK_ANGLE` and
+  `SERVO_UNLOCK_ANGLE` in the sketch if needed.
 - A standard servo is **not fail-secure**. Add a mechanical stop or spring if
   the drawer must stay locked without power.
 - A physical emergency release is still mandatory.

@@ -23,7 +23,9 @@
  *   Phone microswitch -> GPIO 25 to GND (COM=GND, NO=GPIO25), INPUT_PULLUP
  *   Manual release button (optional) -> GPIO 27 to GND, INPUT_PULLUP
  *
- * The servo holds the latch at 0° (locked) and moves to 90° (unlocked).
+ * The servo defaults to 90° (unlocked). It locks at 0° only when a lock
+ * command arrives and the phone microswitch is closed. After an unlock it
+ * stays unlocked until the next session locks it again.
  * A standard servo is not fail-secure; add a mechanical stop or spring if the
  * drawer must stay locked without power. Keep a physical emergency release.
  * Do not rely on software alone.
@@ -41,8 +43,10 @@
 
 // ------------------------- hardware configuration -------------------------
 const int SERVO_PIN = 26;
-const int SERVO_LOCK_ANGLE = 0;
+const int SERVO_LOCK_ANGLE = -2; // small trim below nominal 0°
 const int SERVO_UNLOCK_ANGLE = 90;
+const int SERVO_MIN_US = 500;
+const int SERVO_MAX_US = 2400;
 const unsigned long SERVO_MOVE_MS = 450;
 const int STATUS_LED_PIN = 2;
 const int PHONE_SENSOR_PIN = 25;     // microswitch to GND; LOW = phone present
@@ -50,7 +54,6 @@ const int MANUAL_RELEASE_PIN = -1;   // e.g. 27 for a button to GND; -1 = no but
 
 const unsigned long DEFAULT_UNLOCK_SECONDS = 8;
 const unsigned long MANUAL_RELEASE_HOLD_MS = 3000;
-const unsigned long MANUAL_RELEASE_OPEN_MS = 5000;
 const unsigned long CLOUD_POLL_MS = 3000;
 const unsigned long CLOUD_RETRY_MS = 5000;
 const unsigned long WIFI_RETRY_MS = 30000;
@@ -58,7 +61,7 @@ const unsigned long WIFI_RETRY_MS = 30000;
 // ------------------------------- runtime ---------------------------------
 WebServer server(80);
 Servo lockServo;
-unsigned long unlockUntil = 0;
+bool lockedState = false;
 unsigned long manualButtonDownAt = 0;
 unsigned long lastCloudPollAt = 0;
 unsigned long lastWifiRetryAt = 0;
@@ -66,14 +69,16 @@ unsigned long cloudPollInterval = CLOUD_POLL_MS;
 bool manualReleaseHandled = false;
 
 // ------------------------------- helpers ---------------------------------
-void setLocked(bool locked) {
-  lockServo.write(locked ? SERVO_LOCK_ANGLE : SERVO_UNLOCK_ANGLE);
-  delay(SERVO_MOVE_MS);
-  digitalWrite(STATUS_LED_PIN, locked ? LOW : HIGH);
+int servoPulseUs(int angle) {
+  return SERVO_MIN_US + (angle * (SERVO_MAX_US - SERVO_MIN_US)) / 180;
 }
 
-bool isUnlocked() {
-  return unlockUntil > 0 && millis() < unlockUntil;
+void setLocked(bool locked) {
+  const int angle = locked ? SERVO_LOCK_ANGLE : SERVO_UNLOCK_ANGLE;
+  lockServo.writeMicroseconds(servoPulseUs(angle));
+  delay(SERVO_MOVE_MS);
+  lockedState = locked;
+  digitalWrite(STATUS_LED_PIN, locked ? LOW : HIGH);
 }
 
 const char* boolJson(bool value) {
@@ -124,13 +129,12 @@ void sendUnauthorized() {
 }
 
 String statusJson() {
-  const bool locked = !isUnlocked();
   String json = "{\"ok\":true,\"locked\":";
-  json += boolJson(locked);
+  json += boolJson(lockedState);
   json += ",\"phonePresent\":";
   json += phoneJson();
   json += ",\"lastUnlockAt\":null,\"message\":\"";
-  json += locked ? "Locked" : "Unlocked";
+  json += lockedState ? "Locked" : "Unlocked";
   json += "\"}";
   return json;
 }
@@ -176,7 +180,7 @@ void handleRoot() {
 
   page.replace("__SSID__", WiFi.SSID());
   page.replace("__IP__", WiFi.localIP().toString());
-  page.replace("__LOCKED__", isUnlocked() ? "Open" : "Locked");
+  page.replace("__LOCKED__", lockedState ? "Locked" : "Open");
   page.replace("__PHONE__", phone);
   server.send(200, "text/html", page);
 }
@@ -185,16 +189,17 @@ void handleLock() {
   if (!authorized()) return sendUnauthorized();
 
   // If a phone sensor is wired, refuse to lock without a phone present.
+  // Keep the default state unlocked.
   if (phoneState() == 0) {
+    setLocked(false);
     server.send(
       409,
       "application/json",
-      "{\"ok\":false,\"locked\":true,\"phonePresent\":false,\"message\":\"No phone detected\"}"
+      "{\"ok\":false,\"locked\":false,\"phonePresent\":false,\"message\":\"No phone detected\"}"
     );
     return;
   }
 
-  unlockUntil = 0;
   setLocked(true);
   Serial.println("API lock");
   server.send(200, "application/json", statusJson());
@@ -211,7 +216,6 @@ void handleUnlock() {
     if (requested >= 1 && requested <= 60) seconds = requested;
   }
 
-  unlockUntil = millis() + seconds * 1000UL;
   setLocked(false);
   Serial.print("API unlock for ");
   Serial.print(seconds);
@@ -255,7 +259,7 @@ void sendCloudAck(const String &commandId, bool ok, const String &message) {
   body += "\",\"ok\":";
   body += boolJson(ok);
   body += ",\"locked\":";
-  body += boolJson(!isUnlocked());
+  body += boolJson(lockedState);
   body += ",\"phonePresent\":";
   body += phoneJson();
   body += ",\"message\":\"";
@@ -291,7 +295,7 @@ void pollCloud() {
   String body = "{\"deviceId\":\"";
   body += DEVICE_ID;
   body += "\",\"locked\":";
-  body += boolJson(!isUnlocked());
+  body += boolJson(lockedState);
   body += ",\"phonePresent\":";
   body += phoneJson();
   body += "}";
@@ -320,7 +324,6 @@ void pollCloud() {
 
   if (action == "unlock") {
     if (seconds < 1 || seconds > 60) seconds = DEFAULT_UNLOCK_SECONDS;
-    unlockUntil = millis() + (unsigned long)seconds * 1000UL;
     setLocked(false);
     message = "Unlocked";
     Serial.print("Cloud unlock for ");
@@ -328,11 +331,11 @@ void pollCloud() {
     Serial.println("s");
   } else if (action == "lock") {
     if (phoneState() == 0) {
+      setLocked(false);
       ok = false;
       message = "No phone detected";
       Serial.println("Cloud lock refused: no phone");
     } else {
-      unlockUntil = 0;
       setLocked(true);
       Serial.println("Cloud lock");
     }
@@ -351,7 +354,6 @@ void handleManualRelease() {
     if (manualButtonDownAt == 0) manualButtonDownAt = millis();
     if (!manualReleaseHandled &&
         millis() - manualButtonDownAt >= MANUAL_RELEASE_HOLD_MS) {
-      unlockUntil = millis() + MANUAL_RELEASE_OPEN_MS;
       setLocked(false);
       manualReleaseHandled = true;
       Serial.println("Manual release");
@@ -368,8 +370,8 @@ void setup() {
   delay(150);
 
   pinMode(STATUS_LED_PIN, OUTPUT);
-  lockServo.attach(SERVO_PIN, 500, 2400);
-  setLocked(true); // lock on boot
+  lockServo.attach(SERVO_PIN, 400, 2400);
+  setLocked(false); // default unlocked; lock only when a phone is present
 
   if (PHONE_SENSOR_PIN >= 0) pinMode(PHONE_SENSOR_PIN, INPUT_PULLUP);
   if (MANUAL_RELEASE_PIN >= 0) pinMode(MANUAL_RELEASE_PIN, INPUT_PULLUP);
@@ -443,7 +445,7 @@ void setup() {
   }
 
   lastCloudPollAt = millis() - CLOUD_POLL_MS;
-  setLocked(true);
+  setLocked(false);
 }
 
 // --------------------------------- loop ----------------------------------
@@ -457,13 +459,13 @@ void loop() {
     WiFi.reconnect();
   }
 
-  if (unlockUntil > 0 && millis() >= unlockUntil) {
-    unlockUntil = 0;
-    setLocked(true);
-    Serial.println("Relocked");
-  }
-
   handleManualRelease();
+
+  // No phone means the default unlocked state, even if it was locked before.
+  if (lockedState && phoneState() == 0) {
+    setLocked(false);
+    Serial.println("Phone absent; unlocked");
+  }
 
   if (millis() - lastCloudPollAt >= cloudPollInterval) {
     lastCloudPollAt = millis();
